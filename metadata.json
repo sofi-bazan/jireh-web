@@ -1,0 +1,6 @@
+{
+  "name": "Jireh Regalería - Tienda Online & Catálogo",
+  "description": "E-commerce para Jireh Regalería con catálogo de artículos cristianos, pedidos por WhatsApp, panel de administración y conexión didáctica a MongoDB.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
