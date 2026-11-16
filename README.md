@@ -11,7 +11,6 @@ npm run demo      # MongoDB en memoria + catálogo + admin marisa / jireh-demo-2
 ```
 
 Guion de presentación: [`docs/GUION-PRESENTACION.md`](docs/GUION-PRESENTACION.md) · Pedidos de ejemplo a la API: [`api-demo.http`](api-demo.http).
-
 ## Puesta en marcha local
 
 ```bash
