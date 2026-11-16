@@ -1,9 +1,5 @@
-# Guion de presentación — Jireh Regalería (full-stack) · 15–20 min
+# Guion de presentación — Jireh Regalería (full-stack)
 
-> Sin PowerPoint: todo se muestra desde VS Code, la terminal y el navegador.
-> Tener este archivo abierto en una segunda pantalla o impreso.
-
----
 
 ## ✅ Checklist para HOY a la noche (con internet)
 
@@ -26,7 +22,7 @@
 - Terminal 1: `npm run demo` (dejarla visible: ahí se ve el **servidor**).
 - Navegador: <http://localhost:3000> y las DevTools abiertas en la pestaña **Network**, filtro `Fetch/XHR`.
 - VS Code con estas pestañas en este orden:
-  `server.js` · `server/app.js` · `server/routes/products.js` · `server/routes/auth.js` · `server/middleware/index.js` · `server/models/index.js` · `src/App.jsx` · `src/lib/api.js` · `src/components/OrderDrawer.jsx` · `api-demo.http` · `tests/auth.test.js`
+  `server.js` · `server/app.js` · `server/routes/products.js` · `server/routes/auth.js` · `server/middleware/index.js` · `server/models/index.js` · `src/App.jsx` · `src/lib/api.js` · `src/components/OrderDrawer.jsx` · `api-demo.http`
 - Zoom de VS Code más grande (`Ctrl` + `+`), tema claro si el proyector es malo.
 
 ---
@@ -45,11 +41,11 @@
 
 ## Guion minuto a minuto
 
-### 0:00 – 2:00 · El problema y la solución (sin código)
+### 1 · El problema y la solución (sin código)
 - Jireh Regalería vende artículos cristianos por un canal de WhatsApp: sin catálogo ordenado ni control de disponibilidad.
 - Hicimos un e-commerce **full-stack**: catálogo online + pedido estructurado por WhatsApp + panel para que Marisa administre sola.
-- Stack: **React + Vite** (cliente) · **Node.js + Express** (servidor/API) · **MongoDB** (datos) · **JWT + bcrypt (hashing)** (seguridad) · **Netlify** (despliegue).
-- Arquitectura en una frase: *"El navegador nunca toca la base: le pide todo a la API por HTTP y la API habla con MongoDB."*
+- Stack: **React + Vite** (cliente) · **Node.js + Express** (servidor/API) · **MongoDB** (datos) · **JWT + bcrypt (hashing)** (seguridad) · **Netlify** (despliegue) · Cloudinary (img).
+
 
 ```
 Navegador (React)  ──HTTP /api/*──►  Servidor Node/Express  ──Mongoose──►  MongoDB
@@ -57,21 +53,20 @@ Navegador (React)  ──HTTP /api/*──►  Servidor Node/Express  ──Mong
         └────────────── JSON ◄────────────────┘
 ```
 
-### 2:00 – 5:00 · Demo de la interfaz (navegador)
+### 2 · Demo de la interfaz (navegador)
 1. Mostrar la terminal con `npm run demo` corriendo: *"este es el servidor"*.
 2. En el navegador: catálogo, filtrar por categoría, buscar "biblia".
 3. Señalar la pestaña **Network**: aparece `GET /api/products` → respuesta JSON con `total` y `products`. *"Acá se ve al cliente hablando con el servidor."*
 4. Agregar 2 productos al pedido → abrir el carrito → **Enviar por WhatsApp**: se abre `wa.me` con el mensaje armado (productos, cantidades, total).
 
-### 5:00 – 8:00 · Demo del panel (escritura en el servidor)
+### 2.1 · Demo del panel (escritura en el servidor)
 1. Abrir el panel → probar **clave incorrecta** → "Usuario o contraseña incorrectos" (en Network: `POST /api/auth/login` → **401**).
 2. Entrar con `marisa` / `jireh-demo-2026` → Network: **200** con el `token`.
 3. **Nuevo Producto** → completar → Guardar → Network: `POST /api/products` → **201**.
 4. Marcar un producto como **agotado** → `PUT /api/products/:id`.
 5. Recargar la página (F5): **el cambio sigue** → *"no está en el navegador, quedó guardado en la base"*.
 
-### 8:00 – 14:00 · Recorrido por el código del servidor (VS Code)
-Ir pestaña por pestaña, ~1 min cada una:
+### 3 · Recorrido por el código del servidor
 
 | Archivo | Línea | Qué decir |
 |---|---|---|
@@ -84,7 +79,7 @@ Ir pestaña por pestaña, ~1 min cada una:
 | `server/middleware/index.js` | 22, 48 | "`requireAdmin` verifica el token en cada escritura. `errorHandler` traduce todos los errores al mismo formato `{ error, details }`." |
 | `server/db.js` | 15 | "Conexión a MongoDB pensada para serverless: se reutiliza entre requests." |
 
-### 14:00 – 16:00 · El cliente que consume la API (VS Code)
+### 3.1 · El cliente que consume la API (VS Code)
 | Archivo | Línea | Qué decir |
 |---|---|---|
 | `src/App.jsx` | 69 | "Al cargar la página, React hace `fetch('/api/products')` y guarda la respuesta en el estado." |
@@ -92,8 +87,7 @@ Ir pestaña por pestaña, ~1 min cada una:
 | `src/App.jsx` | 161, 189 | "Guardar o marcar agotado llama a la API; **la pantalla solo cambia si el servidor confirmó**." |
 | `src/components/OrderDrawer.jsx` | 42, 55 | "Con los datos de la API se arma el mensaje de WhatsApp: productos, cantidades y total." |
 
-### 16:00 – 18:30 · La API sola, sin interfaz (`api-demo.http`)
-Hacer clic en **Send Request** en este orden y mostrar el código de respuesta:
+### 4 · La API sola, sin interfaz (`api-demo.http`)
 - **1** health → `connected`
 - **7** crear sin login → **401**
 - **9** login → token
@@ -102,7 +96,7 @@ Hacer clic en **Send Request** en este orden y mostrar el código de respuesta:
 - **12** marcar agotado → **200**
 - **16** `/db-connect` → **404** (*"había un endpoint inseguro y lo eliminamos"*)
 
-### 18:30 – 20:00 · Calidad y cierre
+### 5 · Calidad y cierre
 - Terminal 2: `npm test` → **42 tests en verde** contra una MongoDB real.
 - Mostrar `tests/auth.test.js` línea 65: *"este test prueba los 8 endpoints de escritura con 5 tipos de token inválido y verifica que la base no cambie"*.
 - Mencionar: API documentada en `openapi.yaml`, especificación de requisitos en `.kiro/specs/`, CI en GitHub, despliegue preparado para Netlify (`netlify.toml`).

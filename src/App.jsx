@@ -1,7 +1,6 @@
 /**
  * ============================================================================
- * COMPONENTE PRINCIPAL (App.jsx) - EN JAVASCRIPT PURO
- * Proyecto: E-commerce Jireh Regalería
+ * COMPONENTE PRINCIPAL (App.jsx)
  * ============================================================================
  */
 

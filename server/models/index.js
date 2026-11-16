@@ -86,7 +86,7 @@ adminUserSchema.set('toJSON', {
 
 // ---------------------------------------------------------------- StoreConfig (singleton)
 export const DEFAULT_STORE_CONFIG = Object.freeze({
-  whatsappNumber: '5492615551234',
+  whatsappNumber: '5492617208207',
   ownerName: 'Marisa López',
   storeName: 'Jireh Regalería',
   city: 'Gran Mendoza y Tunuyán, Mendoza',
