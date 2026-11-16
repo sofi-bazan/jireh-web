@@ -67,7 +67,7 @@ export function HeroSection({ onExploreCatalog, onOpenCart, whatsappNumber }) {
           <div className="lg:col-span-5 relative">
             <div className="relative rounded-2xl overflow-hidden shadow-lg border border-stone-200 bg-stone-100 aspect-[4/3] sm:aspect-[16/10] lg:aspect-square">
               <img
-                src="/src/assets/images/hero_banner_jireh_1794419262897.jpg"
+                src="/images/hero_banner_jireh.jpg"
                 alt="Exhibición de artículos de Jireh Regalería: Biblia, mate grabado, taza y agenda"
                 className="w-full h-full object-cover"
                 referrerPolicy="no-referrer"

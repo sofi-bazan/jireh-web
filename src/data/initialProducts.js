@@ -30,7 +30,7 @@ export const INITIAL_PRODUCTS = [
     price: 38500,
     description: "Edición clásica Reina Valera 1960 en símil piel con cierre dorado, cantos dorados, cinta marcadora y concordancia amplia. Ideal para estudio personal y regalo.",
     available: true,
-    image: "/src/assets/images/category_bibles_books_1794419263673.jpg",
+    image: "/images/category_bibles_books.jpg",
     featured: true,
     tag: "Más vendido",
   },
@@ -41,7 +41,7 @@ export const INITIAL_PRODUCTS = [
     price: 32000,
     description: "Destaca más de 1.800 promesas bíblicas marcadas en tono suave. Tapa flexible en tono rosa pastel y grabados botánicos.",
     available: true,
-    image: "/src/assets/images/category_bibles_books_1794419263673.jpg",
+    image: "/images/category_bibles_books.jpg",
     featured: true,
   },
   {
@@ -51,7 +51,7 @@ export const INITIAL_PRODUCTS = [
     price: 24500,
     description: "Tapa dura acolchada con más de 60 relatos bíblicos ilustrados a todo color para los más pequeños del hogar.",
     available: true,
-    image: "/src/assets/images/category_bibles_books_1794419263673.jpg",
+    image: "/images/category_bibles_books.jpg",
   },
   {
     id: "bib-04",
@@ -60,7 +60,7 @@ export const INITIAL_PRODUCTS = [
     price: 46000,
     description: "Páginas con amplios márgenes con líneas para tomar notas, ilustraciones y reflexiones personales durante el devocional.",
     available: true,
-    image: "/src/assets/images/category_bibles_books_1794419263673.jpg",
+    image: "/images/category_bibles_books.jpg",
     tag: "Novedad",
   },
   {
@@ -70,7 +70,7 @@ export const INITIAL_PRODUCTS = [
     price: 19800,
     description: "Formato compacto y liviano, ideal para llevar en la cartera o mochila a todas partes.",
     available: true,
-    image: "/src/assets/images/category_bibles_books_1794419263673.jpg",
+    image: "/images/category_bibles_books.jpg",
   },
   {
     id: "bib-06",
@@ -79,7 +79,7 @@ export const INITIAL_PRODUCTS = [
     price: 52000,
     description: "Incluye introducciones teológicas, notas a pie de página, mapas bíblicos a color y tabla cronológica detallada.",
     available: false,
-    image: "/src/assets/images/category_bibles_books_1794419263673.jpg",
+    image: "/images/category_bibles_books.jpg",
     tag: "Agotado temporalmente",
   },
 
@@ -91,7 +91,7 @@ export const INITIAL_PRODUCTS = [
     price: 21500,
     description: "Lecturas diarias con versículos bíblicos seleccionados, reflexión práctica para el día y espacio para oración matutina.",
     available: true,
-    image: "/src/assets/images/category_bibles_books_1794419263673.jpg",
+    image: "/images/category_bibles_books.jpg",
     featured: true,
   },
   {
@@ -101,7 +101,7 @@ export const INITIAL_PRODUCTS = [
     price: 18900,
     description: "Un clásico reconfortante sobre la providencia de Dios y la serenidad en tiempos de incertidumbre cotidiana.",
     available: true,
-    image: "/src/assets/images/category_bibles_books_1794419263673.jpg",
+    image: "/images/category_bibles_books.jpg",
   },
   {
     id: "lib-03",
@@ -110,7 +110,7 @@ export const INITIAL_PRODUCTS = [
     price: 22800,
     description: "Tapa dura con detalles en foil oro. Meditaciones guiadas para mujeres de todas las edades con oraciones al final.",
     available: true,
-    image: "/src/assets/images/category_bibles_books_1794419263673.jpg",
+    image: "/images/category_bibles_books.jpg",
   },
   {
     id: "lib-04",
@@ -119,7 +119,7 @@ export const INITIAL_PRODUCTS = [
     price: 17500,
     description: "Herramientas bíblicas y testimonios reales sobre cómo edificar y bendecir el hogar a través de la intercesión.",
     available: true,
-    image: "/src/assets/images/category_bibles_books_1794419263673.jpg",
+    image: "/images/category_bibles_books.jpg",
   },
   {
     id: "lib-05",
@@ -128,7 +128,7 @@ export const INITIAL_PRODUCTS = [
     price: 19200,
     description: "Preguntas desafiantes, reflexiones directas y versículos clave para afrontar la juventud con convicción y esperanza.",
     available: true,
-    image: "/src/assets/images/category_bibles_books_1794419263673.jpg",
+    image: "/images/category_bibles_books.jpg",
   },
   {
     id: "lib-06",
@@ -137,7 +137,7 @@ export const INITIAL_PRODUCTS = [
     price: 16800,
     description: "Una guía de lectura ágil para momentos de duelo, estrés o toma de decisiones importantes.",
     available: true,
-    image: "/src/assets/images/category_bibles_books_1794419263673.jpg",
+    image: "/images/category_bibles_books.jpg",
   },
 
   // --- MATES PERSONALIZADOS ---
@@ -148,7 +148,7 @@ export const INITIAL_PRODUCTS = [
     price: 26500,
     description: "Madera de algarrobo macizo torneada artesanalmente, virola de alpaca grabada a mano con la frase 'Todo lo puedo en Cristo' y bombilla pico de loro de acero inoxidable.",
     available: true,
-    image: "/src/assets/images/category_mates_custom_1794419264182.jpg",
+    image: "/images/category_mates_custom.jpg",
     featured: true,
     tag: "Artesanal",
   },
@@ -159,7 +159,7 @@ export const INITIAL_PRODUCTS = [
     price: 22000,
     description: "Mate de madera de caldén con grabado láser personalizado: puedes elegir tu nombre y un versículo favorito. Incluye bombilla de resorte.",
     available: true,
-    image: "/src/assets/images/category_mates_custom_1794419264182.jpg",
+    image: "/images/category_mates_custom.jpg",
     featured: true,
   },
   {
@@ -169,7 +169,7 @@ export const INITIAL_PRODUCTS = [
     price: 28900,
     description: "Mantiene la temperatura sin transmitir calor al tacto. No requiere curado, fácil limpieza. Grabado con la inscripción Jireh (Dios proveerá).",
     available: true,
-    image: "/src/assets/images/category_mates_custom_1794419264182.jpg",
+    image: "/images/category_mates_custom.jpg",
   },
   {
     id: "mat-04",
@@ -178,7 +178,7 @@ export const INITIAL_PRODUCTS = [
     price: 18500,
     description: "Cerámica esmaltada al horno en tono arena moteado con frase 'Fe & Esperanza'. Incluye bombilla plana.",
     available: true,
-    image: "/src/assets/images/category_mates_custom_1794419264182.jpg",
+    image: "/images/category_mates_custom.jpg",
   },
   {
     id: "mat-05",
@@ -187,7 +187,7 @@ export const INITIAL_PRODUCTS = [
     price: 9500,
     description: "Filtro cuchara desarmable para fácil limpieza, virola trabajada con cruz calada.",
     available: true,
-    image: "/src/assets/images/category_mates_custom_1794419264182.jpg",
+    image: "/images/category_mates_custom.jpg",
   },
   {
     id: "mat-06",
@@ -196,7 +196,7 @@ export const INITIAL_PRODUCTS = [
     price: 36000,
     description: "Combo completo listo para regalar en caja kraft con cinta rústica y tarjeta dedicatoria personalizada.",
     available: true,
-    image: "/src/assets/images/category_mates_custom_1794419264182.jpg",
+    image: "/images/category_mates_custom.jpg",
     tag: "Ideal Regalo",
   },
 
@@ -208,7 +208,7 @@ export const INITIAL_PRODUCTS = [
     price: 9800,
     description: "Taza artesanal de 350 ml con diseño de café nórdico y letras en relieve. Apta microondas y lavavajillas.",
     available: true,
-    image: "/src/assets/images/category_gifts_stationery_1794419264665.jpg",
+    image: "/images/category_gifts_stationery.jpg",
     featured: true,
   },
   {
@@ -218,7 +218,7 @@ export const INITIAL_PRODUCTS = [
     price: 23500,
     description: "Acero inoxidable 304 doble capa con tapa hermética a rosca y boquilla dosificadora. Conserva frío 12h y calor 8h.",
     available: true,
-    image: "/src/assets/images/category_gifts_stationery_1794419264665.jpg",
+    image: "/images/category_gifts_stationery.jpg",
     tag: "Térmico",
   },
   {
@@ -228,7 +228,7 @@ export const INITIAL_PRODUCTS = [
     price: 11200,
     description: "Al colocar agua o infusión caliente revela el texto de Jeremías 29:11 'Planes de bienestar y no de calamidad'.",
     available: true,
-    image: "/src/assets/images/category_gifts_stationery_1794419264665.jpg",
+    image: "/images/category_gifts_stationery.jpg",
   },
   {
     id: "taz-04",
@@ -237,7 +237,7 @@ export const INITIAL_PRODUCTS = [
     price: 10500,
     description: "Estilo campestre enlozado con reborde negro. Súper resistente para retiros espirituales y campamentos.",
     available: true,
-    image: "/src/assets/images/category_gifts_stationery_1794419264665.jpg",
+    image: "/images/category_gifts_stationery.jpg",
   },
   {
     id: "taz-05",
@@ -246,7 +246,7 @@ export const INITIAL_PRODUCTS = [
     price: 14200,
     description: "Capacidad 600ml con mosquetón metálico para colgar en mochila. Acabado blanco satinado con impresión indeleble.",
     available: false,
-    image: "/src/assets/images/category_gifts_stationery_1794419264665.jpg",
+    image: "/images/category_gifts_stationery.jpg",
     tag: "Agotado",
   },
 
@@ -258,7 +258,7 @@ export const INITIAL_PRODUCTS = [
     price: 16500,
     description: "Tapa dura con anillado doble alambre reforzado, elástico de cierre, sobre interno portapapeles y planificador mensual con versículos inspiradores.",
     available: true,
-    image: "/src/assets/images/category_gifts_stationery_1794419264665.jpg",
+    image: "/images/category_gifts_stationery.jpg",
     featured: true,
   },
   {
@@ -268,7 +268,7 @@ export const INITIAL_PRODUCTS = [
     price: 12400,
     description: "100 hojas punteadas de 90g diseñadas para que la tinta no traspase. Incluye plantilla de sermones.",
     available: true,
-    image: "/src/assets/images/category_gifts_stationery_1794419264665.jpg",
+    image: "/images/category_gifts_stationery.jpg",
   },
   {
     id: "age-03",
@@ -277,7 +277,7 @@ export const INITIAL_PRODUCTS = [
     price: 9900,
     description: "Tacos de 52 hojas desprendibles para organizar metas de la semana, motivos de oración y prioridades familiares.",
     available: true,
-    image: "/src/assets/images/category_gifts_stationery_1794419264665.jpg",
+    image: "/images/category_gifts_stationery.jpg",
   },
   {
     id: "age-04",
@@ -286,7 +286,7 @@ export const INITIAL_PRODUCTS = [
     price: 8800,
     description: "Pack de 6 resaltadores en barra de cera especial diseñados exclusivamente para papel biblia fino.",
     available: true,
-    image: "/src/assets/images/category_gifts_stationery_1794419264665.jpg",
+    image: "/images/category_gifts_stationery.jpg",
     tag: "Imprescindible",
   },
   {
@@ -296,7 +296,7 @@ export const INITIAL_PRODUCTS = [
     price: 4900,
     description: "Cuadernillo cosido a lomo con tapa de cartulina kraft ecológica y frase 'Gracia sobre Gracia'.",
     available: true,
-    image: "/src/assets/images/category_gifts_stationery_1794419264665.jpg",
+    image: "/images/category_gifts_stationery.jpg",
   },
 
   // --- LLAVEROS & ACCESORIOS ---
@@ -307,7 +307,7 @@ export const INITIAL_PRODUCTS = [
     price: 5200,
     description: "Madera suave al tacto con grabado 'Jesús es el Camino'. Argolla reforzada de acero niquelado.",
     available: true,
-    image: "/src/assets/images/category_gifts_stationery_1794419264665.jpg",
+    image: "/images/category_gifts_stationery.jpg",
   },
   {
     id: "lla-02",
@@ -316,7 +316,7 @@ export const INITIAL_PRODUCTS = [
     price: 7400,
     description: "Cuero legítimo curtido vegetal con remache bronce y placa grabada 'Jireh'. Hecho en Mendoza.",
     available: true,
-    image: "/src/assets/images/category_gifts_stationery_1794419264665.jpg",
+    image: "/images/category_gifts_stationery.jpg",
   },
   {
     id: "lla-03",
@@ -325,7 +325,7 @@ export const INITIAL_PRODUCTS = [
     price: 6300,
     description: "No dañan las hojas. Cada señalador contiene un versículo de ánimo diferente.",
     available: true,
-    image: "/src/assets/images/category_gifts_stationery_1794419264665.jpg",
+    image: "/images/category_gifts_stationery.jpg",
   },
   {
     id: "lla-04",
@@ -334,7 +334,7 @@ export const INITIAL_PRODUCTS = [
     price: 11500,
     description: "Cadena fina hipoalergénica de 45 cm con cruz minimalista pulida a espejo. Presentación en sobre de terciopelo.",
     available: true,
-    image: "/src/assets/images/category_gifts_stationery_1794419264665.jpg",
+    image: "/images/category_gifts_stationery.jpg",
   },
   {
     id: "lla-05",
@@ -343,7 +343,7 @@ export const INITIAL_PRODUCTS = [
     price: 4200,
     description: "Prendedor para camperas, mochilas o estuches con cierre mariposa seguro.",
     available: true,
-    image: "/src/assets/images/category_gifts_stationery_1794419264665.jpg",
+    image: "/images/category_gifts_stationery.jpg",
   },
 
   // --- REGALERÍA & VARIOS ---
@@ -354,7 +354,7 @@ export const INITIAL_PRODUCTS = [
     price: 21000,
     description: "Confeccionada en tela impermeable con forro protector suave. Bolsillo exterior con cierre y compartimentos para lapiceras y resaltadores.",
     available: true,
-    image: "/src/assets/images/hero_banner_jireh_1794419262897.jpg",
+    image: "/images/hero_banner_jireh.jpg",
     featured: true,
   },
   {
@@ -364,7 +364,7 @@ export const INITIAL_PRODUCTS = [
     price: 34000,
     description: "Capacidad para notebook de hasta 15 pulgadas, Biblia grande y accesorios. Bolsillos laterales para botella térmica.",
     available: true,
-    image: "/src/assets/images/hero_banner_jireh_1794419262897.jpg",
+    image: "/images/hero_banner_jireh.jpg",
   },
   {
     id: "reg-03",
@@ -373,7 +373,7 @@ export const INITIAL_PRODUCTS = [
     price: 13500,
     description: "Frente de algodón estructurado y red trasera respirable con broche ajustable.",
     available: true,
-    image: "/src/assets/images/hero_banner_jireh_1794419262897.jpg",
+    image: "/images/hero_banner_jireh.jpg",
   },
   {
     id: "reg-04",
@@ -382,7 +382,7 @@ export const INITIAL_PRODUCTS = [
     price: 25000,
     description: "Juego familiar con más de 400 preguntas y desafíos bíblicos para todas las edades. Ideal para reuniones y jóvenes.",
     available: true,
-    image: "/src/assets/images/hero_banner_jireh_1794419262897.jpg",
+    image: "/images/hero_banner_jireh.jpg",
   },
   {
     id: "reg-05",
@@ -391,7 +391,7 @@ export const INITIAL_PRODUCTS = [
     price: 8900,
     description: "Envase de vidrio ámbar reutilizable con cera vegetal de soja perfumada con lavanda y manzanilla silvestre.",
     available: true,
-    image: "/src/assets/images/hero_banner_jireh_1794419262897.jpg",
+    image: "/images/hero_banner_jireh.jpg",
   },
   {
     id: "reg-06",
@@ -400,7 +400,7 @@ export const INITIAL_PRODUCTS = [
     price: 15800,
     description: "Cartel decorativo para la entrada de la casa: 'Yo y mi casa serviremos al Señor'. Medida 30x20 cm listo para colgar.",
     available: true,
-    image: "/src/assets/images/hero_banner_jireh_1794419262897.jpg",
+    image: "/images/hero_banner_jireh.jpg",
   },
   {
     id: "reg-07",
@@ -409,6 +409,6 @@ export const INITIAL_PRODUCTS = [
     price: 8500,
     description: "Bolsa de compras 100% algodón crudo de alta resistencia, reutilizable y lavable.",
     available: true,
-    image: "/src/assets/images/hero_banner_jireh_1794419262897.jpg",
+    image: "/images/hero_banner_jireh.jpg",
   },
 ];
