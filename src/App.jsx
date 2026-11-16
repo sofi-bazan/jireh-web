@@ -14,6 +14,7 @@ import { ProductCard } from './components/ProductCard.jsx';
 import { ProductModal } from './components/ProductModal.jsx';
 import { OrderDrawer } from './components/OrderDrawer.jsx';
 import { AdminPanel } from './components/AdminPanel.jsx';
+import { api } from './lib/api.js';
 import { AboutSection } from './components/AboutSection.jsx';
 import { Footer } from './components/Footer.jsx';
 
@@ -149,105 +150,65 @@ export default function App() {
     showToast('Lista de pedidos vaciada.');
   };
 
-  // 3. Operaciones de Administración
+  // 3. Operaciones de Administración (requieren sesión: el token lo agrega src/lib/api.js)
+  // Solo se actualiza la pantalla si el servidor confirmó el cambio: así lo que ve la
+  // propietaria es siempre lo que quedó guardado en la base.
+  const handleAdminError = (err) => {
+    showToast(err.status === 401 ? 'Tu sesión venció. Volvé a ingresar al panel.' : err.message);
+    return false;
+  };
+
   const handleSaveProduct = async (productData) => {
+    const { id, ...fields } = productData;
     try {
-      if (productData.id) {
-        const res = await fetch(`/api/products/${productData.id}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(productData),
-        });
-        if (res.ok) {
-          const { product } = await res.json();
-          setProducts((prev) => prev.map((p) => (p.id === product.id ? product : p)));
-          showToast('Producto actualizado exitosamente.');
-        }
+      if (id) {
+        const { product } = await api(`/products/${id}`, { method: 'PUT', body: fields, auth: true });
+        setProducts((prev) => prev.map((p) => (p.id === product.id ? product : p)));
+        showToast('Producto actualizado exitosamente.');
       } else {
-        const res = await fetch('/api/products', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(productData),
-        });
-        if (res.ok) {
-          const { product } = await res.json();
-          setProducts((prev) => [product, ...prev]);
-          showToast('Nuevo producto agregado al catálogo.');
-        }
+        const { product } = await api('/products', { method: 'POST', body: fields, auth: true });
+        setProducts((prev) => [product, ...prev]);
+        showToast('Nuevo producto agregado al catálogo.');
       }
+      return true;
     } catch (err) {
-      if (productData.id) {
-        setProducts((prev) =>
-          prev.map((p) => (p.id === productData.id ? { ...p, ...productData } : p))
-        );
-      } else {
-        const localNew = {
-          id: `prod-${Date.now()}`,
-          name: productData.name || 'Nuevo Artículo',
-          category: productData.category || 'regaleria',
-          price: productData.price || 0,
-          description: productData.description || '',
-          available: productData.available ?? true,
-          image: productData.image || '/src/assets/images/category_gifts_stationery_1794419264665.jpg',
-        };
-        setProducts((prev) => [localNew, ...prev]);
-      }
-      showToast('Cambios guardados localmente.');
+      return handleAdminError(err);
     }
   };
 
   const handleDeleteProduct = async (id) => {
     try {
-      await fetch(`/api/products/${id}`, { method: 'DELETE' });
-    } catch (e) {
-      // Ignorar error de red y continuar borrado
+      await api(`/products/${id}`, { method: 'DELETE', auth: true });
+      setProducts((prev) => prev.filter((p) => p.id !== id));
+      showToast('Producto eliminado del catálogo.');
+    } catch (err) {
+      handleAdminError(err);
     }
-    setProducts((prev) => prev.filter((p) => p.id !== id));
-    showToast('Producto eliminado del catálogo.');
   };
 
   const handleToggleStock = async (id, currentAvailable) => {
-    const updatedStatus = !currentAvailable;
     try {
-      await fetch(`/api/products/${id}`, {
+      const { product } = await api(`/products/${id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ available: updatedStatus }),
+        body: { available: !currentAvailable },
+        auth: true,
       });
-    } catch (e) {
-      // Continuar con actualización local
+      setProducts((prev) => prev.map((p) => (p.id === id ? product : p)));
+      showToast(product.available ? 'Marcado como Disponible' : 'Marcado como Agotado');
+    } catch (err) {
+      handleAdminError(err);
     }
-    setProducts((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, available: updatedStatus } : p))
-    );
-    showToast(updatedStatus ? 'Marcado como Disponible' : 'Marcado como Agotado');
   };
 
   const handleSaveConfig = async (newConfigData) => {
     try {
-      const res = await fetch('/api/config', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newConfigData),
-      });
-      if (res.ok) {
-        const { config } = await res.json();
-        setStoreConfig(config);
-        showToast('Configuración guardada.');
-      }
-    } catch (e) {
-      setStoreConfig((prev) => ({ ...prev, ...newConfigData }));
-      showToast('Configuración actualizada.');
+      const { config } = await api('/config', { method: 'PUT', body: newConfigData, auth: true });
+      setStoreConfig(config);
+      showToast('Configuración guardada.');
+      return true;
+    } catch (err) {
+      return handleAdminError(err);
     }
-  };
-
-  const handleConnectMongo = async (uri) => {
-    const res = await fetch('/api/db-connect', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ uri }),
-    });
-    return await res.json();
   };
 
   // Filtrado de productos
@@ -468,7 +429,6 @@ export default function App() {
         storeConfig={storeConfig}
         mongoStatus={mongoStatus}
         onRefreshMongoStatus={fetchMongoStatus}
-        onConnectMongo={handleConnectMongo}
         onSaveProduct={handleSaveProduct}
         onDeleteProduct={handleDeleteProduct}
         onToggleStock={handleToggleStock}

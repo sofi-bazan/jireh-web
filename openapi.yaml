@@ -1,0 +1,269 @@
+openapi: 3.1.0
+info:
+  title: API Jireh Regalería
+  version: 1.0.0
+  description: |
+    Backend del e-commerce de Jireh Regalería (Netlify Functions + MongoDB Atlas).
+    Spec: `.kiro/specs/backend-api/`. Errores siempre con forma `Error`.
+servers:
+  - url: /api
+tags:
+  - name: Catálogo
+  - name: Categorías
+  - name: Auth
+  - name: Configuración
+  - name: Imágenes
+  - name: Operación
+
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+        details:
+          type: array
+          items:
+            type: object
+            properties: { path: { type: string }, message: { type: string } }
+    Product:
+      type: object
+      required: [id, name, category, price, available, image, featured]
+      properties:
+        id: { type: string, example: 6650f0f0f0f0f0f0f0f0f0f0 }
+        name: { type: string, example: Biblia RVR 1960 Letra Grande }
+        category: { type: string, example: biblias }
+        price: { type: integer, description: Pesos argentinos sin centavos, example: 38500 }
+        description: { type: string }
+        available: { type: boolean }
+        image: { type: string, example: https://res.cloudinary.com/demo/image/upload/v1/jireh/productos/a.jpg }
+        tag: { type: string, example: Más vendido }
+        featured: { type: boolean }
+    ProductInput:
+      type: object
+      required: [name, category, price]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 120 }
+        category: { type: string, pattern: '^[a-z0-9-]{2,40}$' }
+        price: { type: integer, minimum: 0, maximum: 100000000 }
+        description: { type: string, maxLength: 2000 }
+        available: { type: boolean, default: true }
+        image: { type: string, description: 'URL https:// o ruta que empiece con "/"' }
+        imagePublicId: { type: string }
+        tag: { type: string, maxLength: 40 }
+        featured: { type: boolean, default: false }
+    Category:
+      type: object
+      properties:
+        id: { type: string, example: mates }
+        name: { type: string, example: Mates Personalizados }
+        order: { type: integer }
+    StoreConfig:
+      type: object
+      properties:
+        whatsappNumber: { type: string, example: '5492615551234' }
+        ownerName: { type: string }
+        storeName: { type: string }
+        city: { type: string }
+        notice: { type: string }
+  responses:
+    BadRequest: { description: Datos inválidos, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Unauthorized: { description: Sin sesión válida, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    NotFound: { description: No encontrado, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Conflict: { description: Conflicto, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+paths:
+  /health:
+    get:
+      tags: [Operación]
+      summary: Estado de la API y la base (REQ-7.1). Alias /db-status.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, enum: [connected, connecting, disconnected, disconnecting, error] }
+                  message: { type: string }
+                  lastChecked: { type: string, format: date-time }
+                  api: { type: string, example: ok }
+
+  /products:
+    get:
+      tags: [Catálogo]
+      summary: Lista el catálogo (REQ-1.1–1.4)
+      parameters:
+        - { in: query, name: category, schema: { type: string } }
+        - { in: query, name: q, schema: { type: string, maxLength: 80 }, description: Búsqueda sin acentos ni mayúsculas }
+        - { in: query, name: available, schema: { type: string, enum: ['true', 'false'] } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total: { type: integer }
+                  products: { type: array, items: { $ref: '#/components/schemas/Product' } }
+    post:
+      tags: [Catálogo]
+      summary: Crea un producto (REQ-3.1–3.3, 3.6, 3.7)
+      security: [{ bearer: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ProductInput' } } } }
+      responses:
+        '201':
+          description: Creado
+          content: { application/json: { schema: { type: object, properties: { message: { type: string }, product: { $ref: '#/components/schemas/Product' } } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /products/{id}:
+    parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+    get:
+      tags: [Catálogo]
+      summary: Detalle de producto (REQ-1.5)
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object, properties: { product: { $ref: '#/components/schemas/Product' } } } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Catálogo]
+      summary: Actualización parcial, p. ej. { available false } (REQ-3.4)
+      security: [{ bearer: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ProductInput' } } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object, properties: { message: { type: string }, product: { $ref: '#/components/schemas/Product' } } } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Catálogo]
+      summary: Borra un producto (REQ-3.5)
+      security: [{ bearer: [] }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object, properties: { message: { type: string } } } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /categories:
+    get:
+      tags: [Categorías]
+      summary: Lista categorías (REQ-2.1)
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object, properties: { categories: { type: array, items: { $ref: '#/components/schemas/Category' } } } } } } }
+    post:
+      tags: [Categorías]
+      summary: Crea categoría (REQ-2.2, 2.3)
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [slug, name]
+              properties:
+                slug: { type: string, pattern: '^[a-z0-9-]{2,40}$' }
+                name: { type: string }
+                order: { type: integer }
+      responses:
+        '201': { description: Creada }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /categories/{slug}:
+    parameters: [{ in: path, name: slug, required: true, schema: { type: string } }]
+    put:
+      tags: [Categorías]
+      summary: Edita nombre/orden (REQ-2.4)
+      security: [{ bearer: [] }]
+      requestBody: { content: { application/json: { schema: { type: object, properties: { name: { type: string }, order: { type: integer } } } } } }
+      responses:
+        '200': { description: OK }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Categorías]
+      summary: Borra si no tiene productos (REQ-2.5)
+      security: [{ bearer: [] }]
+      responses:
+        '200': { description: OK }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Login de la administradora (REQ-4.1, 4.2, 4.5)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [username, password], properties: { username: { type: string }, password: { type: string } } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token: { type: string }
+                  expiresIn: { type: string, example: 8h }
+                  user: { type: object, properties: { username: { type: string } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429':
+          description: Demasiados intentos
+          headers: { Retry-After: { schema: { type: integer } } }
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Usuario de la sesión actual (REQ-4.6, 4.7)
+      security: [{ bearer: [] }]
+      responses:
+        '200': { description: OK }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /config:
+    get:
+      tags: [Configuración]
+      summary: Configuración pública (REQ-5.1)
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/StoreConfig' } } } }
+    put:
+      tags: [Configuración]
+      summary: Actualiza configuración (REQ-5.2, 5.3)
+      security: [{ bearer: [] }]
+      requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/StoreConfig' } } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object, properties: { message: { type: string }, config: { $ref: '#/components/schemas/StoreConfig' } } } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /uploads/signature:
+    post:
+      tags: [Imágenes]
+      summary: Firma para subir una foto directo a Cloudinary (REQ-6.1, 6.2)
+      security: [{ bearer: [] }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  cloudName: { type: string }
+                  apiKey: { type: string }
+                  folder: { type: string }
+                  timestamp: { type: integer }
+                  signature: { type: string }
+                  uploadUrl: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503': { description: Cloudinary no configurado }

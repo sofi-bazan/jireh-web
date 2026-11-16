@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Trazabilidad spec ↔ tests",
+  "description": "Al guardar código del backend, tests o la spec, verifica que cada REQ tenga test y que la suite pase.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["server/**/*.js", "tests/**/*.js", ".kiro/specs/**/*.md"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Corré `npm run trace` y `npm test`. Si algo falla, corregilo respetando .kiro/steering/*.md y la spec en .kiro/specs/backend-api/. No desactives tests ni relajes validaciones. Si cambiaste un endpoint, actualizá openapi.yaml."
+  }
+}
