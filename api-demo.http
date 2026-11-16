@@ -1,0 +1,93 @@
+### =====================================================================
+### Demo de la API de Jireh Regalería
+### Abrir en VS Code con la extensión "REST Client" (humao.rest-client)
+### y hacer clic en "Send Request" arriba de cada bloque.
+### Antes: `npm run demo` en una terminal.
+### =====================================================================
+
+@base = http://localhost:3000/api
+
+### 1) Salud del servidor y de la base
+GET {{base}}/health
+
+### 2) Catálogo público (sin login)
+GET {{base}}/products
+
+### 3) Filtro por categoría
+GET {{base}}/products?category=mates
+
+### 4) Búsqueda sin acentos ni mayúsculas ("devocion" encuentra "Devoción")
+GET {{base}}/products?q=DEVOCION
+
+### 5) Categorías
+GET {{base}}/categories
+
+### 6) Configuración pública (número de WhatsApp que usa el carrito)
+GET {{base}}/config
+
+### 7) Intentar crear un producto SIN login → 401
+POST {{base}}/products
+Content-Type: application/json
+
+{ "name": "Producto pirata", "category": "mates", "price": 1 }
+
+### 8) Login con clave incorrecta → 401 (mensaje genérico)
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "username": "marisa", "password": "clave-equivocada" }
+
+### 9) Login correcto → devuelve el token JWT
+# @name login
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "username": "marisa", "password": "jireh-demo-2026" }
+
+### 10) Crear producto CON token → 201
+# @name nuevo
+POST {{base}}/products
+Authorization: Bearer {{login.response.body.token}}
+Content-Type: application/json
+
+{
+  "name": "Taza Mágica Salmo 23",
+  "category": "tazas",
+  "price": 9500,
+  "description": "Cambia de color con el calor y revela el versículo.",
+  "tag": "Nuevo"
+}
+
+### 11) Validación: datos inválidos → 400 con detalle por campo
+POST {{base}}/products
+Authorization: Bearer {{login.response.body.token}}
+Content-Type: application/json
+
+{ "name": "A", "price": -50, "category": "zapatillas" }
+
+### 12) Marcar como agotado (actualización parcial)
+PUT {{base}}/products/{{nuevo.response.body.product.id}}
+Authorization: Bearer {{login.response.body.token}}
+Content-Type: application/json
+
+{ "available": false }
+
+### 13) Ver el producto actualizado
+GET {{base}}/products/{{nuevo.response.body.product.id}}
+
+### 14) Cambiar el WhatsApp (se guardan solo los dígitos)
+PUT {{base}}/config
+Authorization: Bearer {{login.response.body.token}}
+Content-Type: application/json
+
+{ "whatsappNumber": "+54 9 261 555-0000" }
+
+### 15) Borrar el producto
+DELETE {{base}}/products/{{nuevo.response.body.product.id}}
+Authorization: Bearer {{login.response.body.token}}
+
+### 16) El endpoint inseguro viejo ya no existe → 404
+POST {{base}}/db-connect
+Content-Type: application/json
+
+{ "uri": "mongodb://servidor-ajeno/datos" }

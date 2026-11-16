@@ -1,0 +1,62 @@
+/**
+ * Carga inicial idempotente (REQ-8.1): upsert de categorías por slug y de productos por sku.
+ * Correrlo N veces deja la base igual que correrlo una vez.
+ */
+import { Category, Product, StoreConfig, DEFAULT_STORE_CONFIG, buildSearchText } from '../models/index.js';
+import { CATEGORIES, INITIAL_PRODUCTS } from '../../src/data/initialProducts.js';
+
+export async function seedDatabase({ log = () => {} } = {}) {
+  const categories = CATEGORIES.filter((c) => c.id !== 'all');
+  await Category.bulkWrite(
+    categories.map((c, i) => ({
+      updateOne: {
+        filter: { slug: c.id },
+        update: { $setOnInsert: { slug: c.id, name: c.name, order: i + 1 } },
+        upsert: true,
+      },
+    }))
+  );
+  log(`Categorías: ${categories.length} verificadas.`);
+
+  // createdAt decreciente para que el orden "más reciente primero" respete el orden del catálogo original.
+  const base = Date.now();
+  await Product.bulkWrite(
+    INITIAL_PRODUCTS.map((p, i) => {
+      const doc = {
+        sku: p.id,
+        name: p.name,
+        category: p.category,
+        price: p.price,
+        description: p.description ?? '',
+        available: p.available ?? true,
+        image: p.image,
+        featured: Boolean(p.featured),
+        ...(p.tag && { tag: p.tag }),
+      };
+      doc.searchText = buildSearchText(doc);
+      const ts = new Date(base - i * 1000);
+      return {
+        updateOne: {
+          filter: { sku: p.id },
+          // $setOnInsert: si la propietaria ya editó el producto, el seed NO pisa sus cambios.
+          update: { $setOnInsert: { ...doc, createdAt: ts, updatedAt: ts } },
+          upsert: true,
+        },
+      };
+    }),
+    { timestamps: false }
+  );
+  log(`Productos: ${INITIAL_PRODUCTS.length} verificados.`);
+
+  await StoreConfig.updateOne(
+    { key: 'main' },
+    { $setOnInsert: { key: 'main', ...DEFAULT_STORE_CONFIG } },
+    { upsert: true }
+  );
+  log('Configuración de la tienda verificada.');
+
+  return {
+    categories: await Category.countDocuments(),
+    products: await Product.countDocuments(),
+  };
+}

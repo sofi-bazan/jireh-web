@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Revisión de seguridad de rutas",
+  "description": "Cuando se edita una ruta o middleware, revisa las reglas de .kiro/steering/security.md.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["server/routes/**/*.js", "server/middleware/**/*.js"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Revisá el archivo editado contra .kiro/steering/security.md: ¿toda escritura usa requireAdmin? ¿la entrada pasa por un schema Zod? ¿se escapan regex? ¿alguna respuesta expone _id, passwordHash, host o URI? Reportá hallazgos con el REQ afectado; no cambies código sin confirmación."
+  }
+}

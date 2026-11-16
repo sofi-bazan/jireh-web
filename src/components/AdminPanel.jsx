@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   X,
   Plus,
@@ -15,8 +15,10 @@ import {
   HelpCircle,
   ExternalLink,
   ShieldCheck,
+  Upload,
 } from 'lucide-react';
 import { CATEGORIES } from '../data/initialProducts.js';
+import { login, logout, restoreSession, uploadImage } from '../lib/api.js';
 
 export function AdminPanel({
   isOpen,
@@ -25,15 +27,18 @@ export function AdminPanel({
   storeConfig,
   mongoStatus,
   onRefreshMongoStatus,
-  onConnectMongo,
   onSaveProduct,
   onDeleteProduct,
   onToggleStock,
   onSaveConfig,
 }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [usernameInput, setUsernameInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
   const [authError, setAuthError] = useState('');
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
 
   const [activeTab, setActiveTab] = useState('products');
   const [searchQuery, setSearchQuery] = useState('');
@@ -45,19 +50,47 @@ export function AdminPanel({
   const [newWhatsapp, setNewWhatsapp] = useState(storeConfig.whatsappNumber);
   const [whatsappSaveSuccess, setWhatsappSaveSuccess] = useState(false);
 
-  const [customMongoUri, setCustomMongoUri] = useState('');
-  const [isTestingMongo, setIsTestingMongo] = useState(false);
-  const [mongoFeedback, setMongoFeedback] = useState(null);
+  // Si quedó una sesión válida en esta pestaña, se retoma sin pedir la clave de nuevo.
+  useEffect(() => {
+    if (!isOpen || isAuthenticated) return;
+    restoreSession().then((user) => user && setIsAuthenticated(true));
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    if (passwordInput === 'jireh2026' || passwordInput === 'admin' || passwordInput === 'marisa') {
+    setIsLoggingIn(true);
+    setAuthError('');
+    try {
+      await login(usernameInput.trim(), passwordInput);
       setIsAuthenticated(true);
-      setAuthError('');
-    } else {
-      setAuthError('Contraseña incorrecta. (Pista: prueba "jireh2026" o "admin")');
+      setPasswordInput('');
+    } catch (err) {
+      setAuthError(err.message);
+    } finally {
+      setIsLoggingIn(false);
+    }
+  };
+
+  const handleLogout = () => {
+    logout();
+    setIsAuthenticated(false);
+  };
+
+  const handleImageFile = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setIsUploading(true);
+    setUploadError('');
+    try {
+      const { url, publicId } = await uploadImage(file);
+      setEditingProduct((prev) => ({ ...prev, image: url, imagePublicId: publicId }));
+    } catch (err) {
+      setUploadError(err.message);
+    } finally {
+      setIsUploading(false);
     }
   };
 
@@ -68,7 +101,7 @@ export function AdminPanel({
       price: 15000,
       description: '',
       available: true,
-      image: '/src/assets/images/category_gifts_stationery_1794419264665.jpg',
+      image: '/images/category_gifts_stationery.jpg',
       tag: '',
     });
     setIsEditingModalOpen(true);
@@ -81,37 +114,20 @@ export function AdminPanel({
 
   const handleSaveProductSubmit = async (e) => {
     e.preventDefault();
-    if (!editingProduct?.name || !editingProduct?.price) return;
-    await onSaveProduct(editingProduct);
-    setIsEditingModalOpen(false);
-    setEditingProduct(null);
+    if (!editingProduct?.name || isUploading) return;
+    const ok = await onSaveProduct(editingProduct);
+    if (ok) {
+      setIsEditingModalOpen(false);
+      setEditingProduct(null);
+    }
   };
 
   const handleSaveWhatsappConfig = async (e) => {
     e.preventDefault();
-    await onSaveConfig({ whatsappNumber: newWhatsapp });
+    const ok = await onSaveConfig({ whatsappNumber: newWhatsapp });
+    if (!ok) return;
     setWhatsappSaveSuccess(true);
     setTimeout(() => setWhatsappSaveSuccess(false), 2500);
-  };
-
-  const handleTestMongo = async (e) => {
-    e.preventDefault();
-    if (!customMongoUri.trim()) return;
-    setIsTestingMongo(true);
-    setMongoFeedback(null);
-    try {
-      const res = await onConnectMongo(customMongoUri.trim());
-      if (res.success) {
-        setMongoFeedback({ msg: '¡Conexión establecida con éxito con tu clúster de MongoDB!' });
-      } else {
-        setMongoFeedback({ msg: res.state?.message || 'No se pudo conectar a la URI proporcionada.', isError: true });
-      }
-    } catch (err) {
-      setMongoFeedback({ msg: err.message || 'Error de red al conectar.', isError: true });
-    } finally {
-      setIsTestingMongo(false);
-      onRefreshMongoStatus();
-    }
   };
 
   const filteredProducts = products.filter((p) => {
@@ -146,7 +162,7 @@ export function AdminPanel({
           <div className="flex items-center gap-2">
             {isAuthenticated && (
               <button
-                onClick={() => setIsAuthenticated(false)}
+                onClick={handleLogout}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs text-stone-300 hover:text-white bg-stone-800 rounded-lg transition-colors"
                 title="Cerrar sesión"
               >
@@ -174,21 +190,36 @@ export function AdminPanel({
               Acceso Propietaria
             </h3>
             <p className="text-xs text-stone-500 mb-6 leading-relaxed">
-              Ingresa tu contraseña para administrar los artículos del catálogo, cambiar disponibilidad de stock y configurar tu número de WhatsApp.
+              Ingresá tu usuario y contraseña para administrar los artículos del catálogo, cambiar disponibilidad de stock y configurar tu número de WhatsApp.
             </p>
 
             <form onSubmit={handleLogin} className="w-full space-y-4 text-left">
               <div>
+                <label className="block text-xs font-semibold text-stone-700 mb-1">Usuario</label>
+                <input
+                  type="text"
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  required
+                  value={usernameInput}
+                  onChange={(e) => setUsernameInput(e.target.value)}
+                  placeholder="Tu usuario"
+                  className="w-full px-4 py-2.5 text-sm border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-700"
+                  autoFocus
+                />
+              </div>
+              <div>
                 <label className="block text-xs font-semibold text-stone-700 mb-1">
-                  Contraseña de administración
+                  Contraseña
                 </label>
                 <input
                   type="password"
                   value={passwordInput}
                   onChange={(e) => setPasswordInput(e.target.value)}
-                  placeholder="Introduce tu clave..."
+                  autoComplete="current-password"
+                  required
+                  placeholder="Tu contraseña"
                   className="w-full px-4 py-2.5 text-sm border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-700"
-                  autoFocus
                 />
                 {authError && (
                   <p className="text-xs text-rose-600 mt-1.5 font-medium">{authError}</p>
@@ -197,15 +228,11 @@ export function AdminPanel({
 
               <button
                 type="submit"
-                className="w-full py-2.5 px-4 bg-stone-900 hover:bg-stone-800 text-white font-semibold text-sm rounded-xl transition-colors cursor-pointer"
+                disabled={isLoggingIn}
+                className="w-full py-2.5 px-4 bg-stone-900 hover:bg-stone-800 disabled:opacity-60 text-white font-semibold text-sm rounded-xl transition-colors cursor-pointer"
               >
-                Ingresar al Panel
+                {isLoggingIn ? 'Ingresando…' : 'Ingresar al Panel'}
               </button>
-
-              <div className="p-3 bg-stone-50 rounded-xl border border-stone-200 text-[11px] text-stone-500 text-center">
-                <span className="font-semibold text-stone-700">Clave de acceso rápido de prueba:</span>{' '}
-                <code className="bg-stone-200 px-1.5 py-0.5 rounded font-mono text-stone-900">jireh2026</code>
-              </div>
             </form>
           </div>
         ) : (
@@ -246,7 +273,7 @@ export function AdminPanel({
                   }`}
                 >
                   <Database className="w-4 h-4 text-amber-600" />
-                  <span>Conexión MongoDB & Guía</span>
+                  <span>Estado del sistema</span>
                   {mongoStatus?.status === 'connected' ? (
                     <span className="w-2 h-2 rounded-full bg-emerald-500" title="Conectado" />
                   ) : (
@@ -505,68 +532,6 @@ export function AdminPanel({
                     </div>
                   </div>
 
-                  {/* Formulario de prueba en vivo */}
-                  <div className="bg-white p-6 rounded-2xl border border-stone-200 shadow-xs">
-                    <h4 className="font-semibold text-stone-900 text-sm mb-1">
-                      Probar o Vincular tu Cadena de Conexión (MONGODB_URI)
-                    </h4>
-                    <p className="text-xs text-stone-500 mb-4 leading-relaxed">
-                      Pega tu URI de MongoDB Atlas o de tu MongoDB local para probar la conexión directamente desde el backend.
-                    </p>
-
-                    <form onSubmit={handleTestMongo} className="space-y-3">
-                      <div>
-                        <input
-                          type="text"
-                          value={customMongoUri}
-                          onChange={(e) => setCustomMongoUri(e.target.value)}
-                          placeholder="mongodb+srv://usuario:password@cluster0.abcde.mongodb.net/jireh_regaleria"
-                          className="w-full text-xs font-mono px-3.5 py-2.5 border border-stone-300 rounded-xl focus:outline-none focus:ring-1 focus:ring-amber-700"
-                        />
-                      </div>
-
-                      <div className="flex items-center justify-between">
-                        <span className="text-[11px] text-stone-400">
-                          Tu contraseña se enmascara en los registros por seguridad.
-                        </span>
-                        <button
-                          type="submit"
-                          disabled={isTestingMongo || !customMongoUri.trim()}
-                          className="inline-flex items-center gap-2 px-4 py-2 bg-amber-800 hover:bg-amber-900 disabled:opacity-50 text-white rounded-lg text-xs font-semibold transition-colors cursor-pointer"
-                        >
-                          {isTestingMongo ? (
-                            <>
-                              <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                              <span>Probando conexión...</span>
-                            </>
-                          ) : (
-                            <>
-                              <Database className="w-3.5 h-3.5" />
-                              <span>Conectar y Probar</span>
-                            </>
-                          )}
-                        </button>
-                      </div>
-
-                      {mongoFeedback && (
-                        <div
-                          className={`p-3 rounded-xl text-xs flex items-center gap-2 ${
-                            mongoFeedback.isError
-                              ? 'bg-rose-50 border border-rose-200 text-rose-800'
-                              : 'bg-emerald-50 border border-emerald-200 text-emerald-800'
-                          }`}
-                        >
-                          {mongoFeedback.isError ? (
-                            <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
-                          ) : (
-                            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
-                          )}
-                          <span>{mongoFeedback.msg}</span>
-                        </div>
-                      )}
-                    </form>
-                  </div>
-
                   {/* Guía Explicativa */}
                   <div className="bg-amber-50/60 border border-amber-200/80 rounded-2xl p-6 text-stone-800 space-y-4">
                     <div className="flex items-center gap-2 text-amber-900 font-serif font-bold text-base">
@@ -595,14 +560,14 @@ export function AdminPanel({
                           <li>Crea tu cuenta en mongodb.com (plan gratuito M0 de 512 MB).</li>
                           <li>Crea una base de datos con nombre <code>jireh_regaleria</code>.</li>
                           <li>En "Network Access", habilita la IP 0.0.0.0/0.</li>
-                          <li>Copia tu cadena y pégala en el recuadro superior o en el archivo .env.</li>
+                          <li>Cargá la cadena en Netlify → Environment variables como <code>MONGODB_URI</code> (nunca en el código ni en este panel).</li>
                         </ol>
                       </div>
 
                       <div className="space-y-2 bg-white/70 p-4 rounded-xl border border-amber-200/50">
                         <h5 className="font-bold text-stone-900">4. Resiliencia & Catálogo Activo</h5>
                         <p>
-                          Incluso si aún no configuras tu clúster de Atlas, la tienda online funciona con su catálogo completo en memoria para que puedas probar la experiencia de compra por WhatsApp sin interrupciones.
+                          Si la base no responde, la tienda muestra el catálogo inicial para que los clientes puedan seguir armando su pedido por WhatsApp; los cambios del panel requieren la base conectada.
                         </p>
                       </div>
                     </div>
@@ -682,6 +647,25 @@ export function AdminPanel({
               </div>
 
               <div>
+                <label className="block font-semibold text-stone-700 mb-1">Foto del producto</label>
+                <div className="flex items-center gap-3">
+                  <div className="w-16 h-16 rounded-lg overflow-hidden bg-stone-100 border border-stone-200 shrink-0">
+                    {editingProduct.image && (
+                      <img src={editingProduct.image} alt="Vista previa" className="w-full h-full object-cover" />
+                    )}
+                  </div>
+                  <div className="flex-1 space-y-1.5">
+                    <label className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-stone-300 font-semibold cursor-pointer hover:bg-stone-50 ${isUploading ? 'opacity-60 pointer-events-none' : ''}`}>
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>{isUploading ? 'Subiendo foto…' : 'Subir foto desde el celular o la compu'}</span>
+                      <input type="file" accept="image/*" className="hidden" onChange={handleImageFile} />
+                    </label>
+                    {uploadError && <p className="text-rose-600">{uploadError}</p>}
+                  </div>
+                </div>
+              </div>
+
+              <div>
                 <label className="block font-semibold text-stone-700 mb-1">Descripción</label>
                 <textarea
                   rows={3}
@@ -727,7 +711,8 @@ export function AdminPanel({
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-stone-900 hover:bg-stone-800 text-white rounded-lg font-semibold transition-colors"
+                  disabled={isUploading}
+                  className="px-5 py-2 bg-stone-900 hover:bg-stone-800 disabled:opacity-60 text-white rounded-lg font-semibold transition-colors"
                 >
                   Guardar Producto
                 </button>
