@@ -9,6 +9,8 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  # CLOUDINARY_FOLDER es un nombre de carpeta público, no un secreto
+  SECRETS_SCAN_OMIT_KEYS = "CLOUDINARY_FOLDER"
 
 # API → función serverless
 [[redirects]]
