@@ -247,7 +247,7 @@ export function OrderDrawer({
           <div className="p-6 border-t border-stone-200 bg-stone-50 space-y-4">
             <div className="flex items-center justify-between text-stone-900">
               <span className="text-sm font-medium">Total Estimado:</span>
-              <span className="font-serif text-2xl font-bold font-mono text-stone-900 tabular-nums">
+              <span className="font-serif text-2xl font-bold text-stone-900 tabular-nums">
                 {formatPrice(totalAmount)}
               </span>
             </div>
