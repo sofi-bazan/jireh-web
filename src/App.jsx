@@ -5,8 +5,8 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { Search, Sparkles, Filter, CheckCircle2 } from 'lucide-react';
-import { INITIAL_PRODUCTS, INITIAL_STORE_CONFIG, CATEGORIES } from './data/initialProducts.js';
+import { Search, Sparkles, Filter, CheckCircle2, Loader2, AlertCircle, PackageOpen } from 'lucide-react';
+import { INITIAL_STORE_CONFIG, CATEGORIES } from './data/initialProducts.js';
 import { Navbar } from './components/Navbar.jsx';
 import { HeroSection } from './components/HeroSection.jsx';
 import { ProductCard } from './components/ProductCard.jsx';
@@ -18,8 +18,10 @@ import { AboutSection } from './components/AboutSection.jsx';
 import { Footer } from './components/Footer.jsx';
 
 export default function App() {
-  // Estado de Productos del catálogo
-  const [products, setProducts] = useState(INITIAL_PRODUCTS);
+  // Productos del catálogo: SOLO los que vienen de la base (nada hardcodeado en la tienda)
+  const [products, setProducts] = useState([]);
+  // 'loading' mientras responde la API · 'ready' cuando llegó · 'error' si no se pudo cargar
+  const [catalogStatus, setCatalogStatus] = useState('loading');
 
   // Configuración de la tienda (incluye número de WhatsApp)
   const [storeConfig, setStoreConfig] = useState(INITIAL_STORE_CONFIG);
@@ -66,14 +68,13 @@ export default function App() {
   const fetchProductsFromApi = async () => {
     try {
       const res = await fetch('/api/products');
-      if (res.ok) {
-        const data = await res.json();
-        if (data.products && Array.isArray(data.products) && data.products.length > 0) {
-          setProducts(data.products);
-        }
-      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      setProducts(Array.isArray(data.products) ? data.products : []);
+      setCatalogStatus('ready');
     } catch (e) {
-      console.warn('Usando catálogo inicial en memoria.');
+      console.warn('No se pudo cargar el catálogo:', e.message);
+      setCatalogStatus('error');
     }
   };
 
@@ -347,6 +348,57 @@ export default function App() {
           })}
         </div>
 
+        {catalogStatus === 'loading' && (
+          <div className="flex flex-col items-center justify-center py-20 text-stone-500" role="status">
+            <Loader2 className="w-8 h-8 animate-spin text-amber-700 mb-3" />
+            <p className="text-sm">Cargando catálogo…</p>
+          </div>
+        )}
+
+        {catalogStatus === 'error' && (
+          <div className="bg-white rounded-2xl border border-stone-200 p-10 text-center max-w-md mx-auto">
+            <AlertCircle className="w-10 h-10 text-amber-600 mx-auto mb-3" />
+            <h3 className="font-serif text-lg font-bold text-stone-900 mb-1">
+              No pudimos cargar el catálogo
+            </h3>
+            <p className="text-xs text-stone-500 mb-6">
+              Probá recargar la página en unos minutos o escribinos por WhatsApp y te contamos qué tenemos disponible.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-2 justify-center">
+              <a
+                href={`https://wa.me/${storeConfig.whatsappNumber}?text=${encodeURIComponent('Hola Marisa, quería consultar por los productos de Jireh Regalería.')}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2 bg-emerald-700 text-white rounded-lg text-xs font-semibold hover:bg-emerald-800 transition-colors"
+              >
+                Escribinos por WhatsApp
+              </a>
+              <button
+                onClick={() => {
+                  setCatalogStatus('loading');
+                  fetchProductsFromApi();
+                }}
+                className="px-4 py-2 border border-stone-300 text-stone-700 rounded-lg text-xs font-medium hover:bg-stone-100 transition-colors cursor-pointer"
+              >
+                Reintentar
+              </button>
+            </div>
+          </div>
+        )}
+
+        {catalogStatus === 'ready' && products.length === 0 && (
+          <div className="bg-white rounded-2xl border border-stone-200 p-10 text-center max-w-md mx-auto">
+            <PackageOpen className="w-10 h-10 text-stone-300 mx-auto mb-3" />
+            <h3 className="font-serif text-lg font-bold text-stone-900 mb-1">
+              No hay productos todavía
+            </h3>
+            <p className="text-xs text-stone-500">
+              Estamos preparando el catálogo. Mientras tanto, podés consultarnos por WhatsApp.
+            </p>
+          </div>
+        )}
+
+        {catalogStatus === 'ready' && products.length > 0 && (<>
         {/* Conteo de Resultados */}
         <div className="flex items-center justify-between text-xs text-stone-500 mb-6">
           <span>
@@ -379,7 +431,7 @@ export default function App() {
               No encontramos artículos coincidentes
             </h3>
             <p className="text-xs text-stone-500 mb-6">
-              Intenta buscar con otra palabra clave o selecciona otra categoría en el menú superior.
+              Probá buscar con otra palabra clave o elegí otra categoría en el menú superior.
             </p>
             <button
               onClick={() => {
@@ -392,6 +444,7 @@ export default function App() {
             </button>
           </div>
         )}
+        </>)}
 
       </section>
 
