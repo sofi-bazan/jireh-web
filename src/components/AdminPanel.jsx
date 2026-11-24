@@ -12,7 +12,6 @@ import {
   RefreshCw,
   LogOut,
   Save,
-  HelpCircle,
   ExternalLink,
   ShieldCheck,
   Upload,
@@ -137,29 +136,33 @@ export function AdminPanel({
     return matchesSearch && matchesCategory;
   });
 
+  const confirmDelete = (p) => {
+    if (window.confirm(`¿Eliminar "${p.name}"? No se puede deshacer.`)) onDeleteProduct(p.id);
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-stone-950/70 backdrop-blur-xs overflow-y-auto">
-      <div 
-        className="relative bg-white rounded-2xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-stone-200 overflow-hidden"
+    <div className="fixed inset-0 z-50 flex items-stretch sm:items-center justify-center p-0 sm:p-6 bg-stone-950/70 backdrop-blur-xs">
+      <div
+        className="relative bg-white sm:rounded-2xl max-w-5xl w-full h-full sm:h-[92vh] flex flex-col shadow-2xl border border-stone-200 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Cabecera Principal */}
-        <div className="px-6 py-4 border-b border-stone-200 flex items-center justify-between bg-stone-900 text-white">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-amber-600/30 border border-amber-500/50 flex items-center justify-center text-amber-400">
+        <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-stone-200 flex items-center justify-between gap-3 bg-stone-900 text-white shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-amber-600/30 border border-amber-500/50 flex items-center justify-center text-amber-400 shrink-0">
               <ShieldCheck className="w-5 h-5" />
             </div>
-            <div>
-              <h2 className="font-serif text-lg font-bold">
-                Panel de Administración · Jireh Regalería
+            <div className="min-w-0">
+              <h2 className="font-serif text-base sm:text-lg font-bold leading-tight">
+                Panel de Administración<span className="hidden sm:inline"> · Jireh Regalería</span>
               </h2>
-              <p className="text-xs text-stone-400">
+              <p className="hidden sm:block text-xs text-stone-400">
                 Gestión del catálogo para Marisa López y configuración técnica
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             {isAuthenticated && (
               <button
                 onClick={handleLogout}
@@ -182,7 +185,7 @@ export function AdminPanel({
 
         {/* Login si no está autenticado */}
         {!isAuthenticated ? (
-          <div className="p-8 sm:p-12 max-w-md mx-auto flex flex-col items-center justify-center text-center">
+          <div className="flex-1 min-h-0 overflow-y-auto w-full p-6 sm:p-12 max-w-md mx-auto flex flex-col items-center sm:justify-center text-center">
             <div className="w-14 h-14 rounded-full bg-amber-100 flex items-center justify-center text-amber-800 mb-4">
               <Package className="w-7 h-7" />
             </div>
@@ -237,9 +240,9 @@ export function AdminPanel({
           </div>
         ) : (
           /* Pantalla con Pestañas */
-          <div className="flex-1 flex flex-col overflow-hidden">
-            <div className="px-6 border-b border-stone-200 bg-stone-50 flex items-center justify-between overflow-x-auto">
-              <div className="flex items-center gap-1 sm:gap-2">
+          <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+            <div className="px-2 sm:px-6 border-b border-stone-200 bg-stone-50 overflow-x-auto shrink-0">
+              <div className="flex items-center gap-1 sm:gap-2 w-max">
                 <button
                   onClick={() => setActiveTab('products')}
                   className={`inline-flex items-center gap-2 py-3 px-3 sm:px-4 text-xs font-semibold border-b-2 whitespace-nowrap transition-colors ${
@@ -249,7 +252,7 @@ export function AdminPanel({
                   }`}
                 >
                   <Package className="w-4 h-4" />
-                  <span>Catálogo de Productos ({products.length})</span>
+                  <span><span className="sm:hidden">Catálogo</span><span className="hidden sm:inline">Catálogo de Productos</span> ({products.length})</span>
                 </button>
 
                 <button
@@ -261,7 +264,7 @@ export function AdminPanel({
                   }`}
                 >
                   <Phone className="w-4 h-4 text-emerald-600" />
-                  <span>Configuración WhatsApp</span>
+                  <span><span className="hidden sm:inline">Configuración </span>WhatsApp</span>
                 </button>
 
                 <button
@@ -273,7 +276,7 @@ export function AdminPanel({
                   }`}
                 >
                   <Database className="w-4 h-4 text-amber-600" />
-                  <span>Estado del sistema</span>
+                  <span><span className="hidden sm:inline">Estado del s</span><span className="sm:hidden">S</span>istema</span>
                   {mongoStatus?.status === 'connected' ? (
                     <span className="w-2 h-2 rounded-full bg-emerald-500" title="Conectado" />
                   ) : (
@@ -281,38 +284,28 @@ export function AdminPanel({
                   )}
                 </button>
               </div>
-
-              {activeTab === 'products' && (
-                <button
-                  onClick={handleOpenNewProduct}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold rounded-lg shadow-xs transition-colors shrink-0"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Nuevo Producto</span>
-                </button>
-              )}
             </div>
 
-            <div className="flex-1 overflow-y-auto p-6 bg-stone-50/40">
-              
+            <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-6 bg-stone-50/40">
+
               {/* TAB 1: PRODUCTOS */}
               {activeTab === 'products' && (
                 <div className="space-y-4">
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3 rounded-xl border border-stone-200">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-white p-3 rounded-xl border border-stone-200">
                     <input
                       type="text"
                       placeholder="Buscar por nombre o descripción..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="text-xs px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-amber-700 sm:w-72"
+                      className="text-sm sm:text-xs px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-amber-700 sm:flex-1 min-w-0"
                     />
 
                     <div className="flex items-center gap-2">
-                      <span className="text-xs text-stone-500">Categoría:</span>
+                      <span className="text-xs text-stone-500 shrink-0">Categoría:</span>
                       <select
                         value={categoryFilter}
                         onChange={(e) => setCategoryFilter(e.target.value)}
-                        className="text-xs px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-amber-700 bg-white"
+                        className="flex-1 sm:flex-none text-sm sm:text-xs px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-amber-700 bg-white"
                       >
                         {CATEGORIES.map((cat) => (
                           <option key={cat.id} value={cat.id}>
@@ -321,9 +314,71 @@ export function AdminPanel({
                         ))}
                       </select>
                     </div>
+
+                    <button
+                      onClick={handleOpenNewProduct}
+                      className="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold rounded-lg shadow-xs transition-colors shrink-0"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Nuevo Producto</span>
+                    </button>
                   </div>
 
-                  <div className="bg-white rounded-xl border border-stone-200 overflow-hidden shadow-xs">
+                  {/* Celular: tarjetas */}
+                  <ul className="sm:hidden space-y-2">
+                    {filteredProducts.map((p) => (
+                      <li key={p.id} className="bg-white rounded-xl border border-stone-200 p-3 flex gap-3">
+                        <div className="w-14 h-14 rounded-lg bg-stone-100 overflow-hidden shrink-0 border border-stone-200">
+                          {p.image ? (
+                            <img src={p.image} alt={p.name} className="w-full h-full object-cover" />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center font-serif text-[10px] text-stone-400">
+                              Jireh
+                            </div>
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-semibold text-stone-900 line-clamp-2">{p.name}</p>
+                          <p className="text-xs text-stone-500 capitalize">
+                            {p.category} · <span className="font-mono font-semibold text-stone-900">${p.price.toLocaleString('es-AR')}</span>
+                          </p>
+                          <div className="mt-2 flex items-center justify-between gap-2">
+                            <button
+                              onClick={() => onToggleStock(p.id, p.available)}
+                              className={`px-2.5 py-1 rounded text-xs font-semibold ${
+                                p.available ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-200 text-stone-700'
+                              }`}
+                            >
+                              {p.available ? 'Disponible' : 'Agotado'}
+                            </button>
+                            <div className="flex items-center gap-1">
+                              <button
+                                onClick={() => handleOpenEditProduct(p)}
+                                className="p-2 text-stone-600 hover:bg-stone-100 rounded-md"
+                                aria-label="Editar producto"
+                              >
+                                <Edit2 className="w-4 h-4" />
+                              </button>
+                              <button
+                                onClick={() => confirmDelete(p)}
+                                className="p-2text-stone-500 hover:text-rose-600 hover:bg-rose-50 rounded-md"
+                                aria-label="Eliminar producto"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                  {filteredProducts.length === 0 && (
+                    <p className="sm:hidden p-6 text-center text-stone-400 text-xs">
+                      No se encontraron productos con ese filtro.
+                    </p>
+                  )}
+
+                  <div className="hidden sm:block bg-white rounded-xl border border-stone-200 overflow-hidden shadow-xs">
                     <div className="overflow-x-auto">
                       <table className="w-full text-left border-collapse text-xs">
                         <thead>
@@ -372,7 +427,7 @@ export function AdminPanel({
                                       ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
                                       : 'bg-stone-200 text-stone-700 hover:bg-stone-300'
                                   }`}
-                                  title="Haz clic para cambiar disponibilidad"
+                                  title="Hacé clic para cambiar disponibilidad"
                                 >
                                   {p.available ? 'Disponible' : 'Agotado'}
                                 </button>
@@ -388,7 +443,7 @@ export function AdminPanel({
                                     <Edit2 className="w-3.5 h-3.5" />
                                   </button>
                                   <button
-                                    onClick={() => onDeleteProduct(p.id)}
+                                    onClick={() => confirmDelete(p)}
                                     className="p-1.5 text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors"
                                     title="Eliminar producto"
                                   >
@@ -413,7 +468,7 @@ export function AdminPanel({
 
               {/* TAB 2: WHATSAPP */}
               {activeTab === 'whatsapp' && (
-                <div className="max-w-2xl mx-auto bg-white p-6 rounded-2xl border border-stone-200 shadow-xs space-y-6">
+                <div className="max-w-2xl mx-auto bg-white p-4 sm:p-6 rounded-2xl border border-stone-200 shadow-xs space-y-6">
                   <div>
                     <div className="flex items-center gap-2 text-emerald-700 mb-1">
                       <Phone className="w-5 h-5" />
@@ -448,7 +503,7 @@ export function AdminPanel({
                       </p>
                     </div>
 
-                    <div className="pt-2 flex items-center justify-between">
+                    <div className="pt-2 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3">
                       <a
                         href={`https://wa.me/${newWhatsapp}?text=${encodeURIComponent('Hola Marisa, este es un mensaje de prueba desde Jireh Regalería.')}`}
                         target="_blank"
@@ -461,7 +516,7 @@ export function AdminPanel({
 
                       <button
                         type="submit"
-                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-stone-900 hover:bg-stone-800 text-white rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+                        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-stone-900 hover:bg-stone-800 text-white rounded-xl text-xs font-semibold transition-colors cursor-pointer"
                       >
                         <Save className="w-4 h-4" />
                         <span>Guardar Cambios</span>
@@ -481,7 +536,7 @@ export function AdminPanel({
               {/* TAB 3: CONEXIÓN MONGODB */}
               {activeTab === 'mongo' && (
                 <div className="space-y-6 max-w-4xl mx-auto">
-                  <div className="bg-white p-6 rounded-2xl border border-stone-200 shadow-xs">
+                  <div className="bg-white p-4 sm:p-6 rounded-2xl border border-stone-200 shadow-xs">
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-stone-100">
                       <div>
                         <div className="flex items-center gap-2 mb-1">
@@ -491,7 +546,7 @@ export function AdminPanel({
                           </h3>
                         </div>
                         <p className="text-xs text-stone-500">
-                          Supervisa en tiempo real la conexión del backend con tu base de datos NoSQL.
+                          Estado en tiempo real de la conexión con la base de datos.
                         </p>
                       </div>
 
@@ -532,47 +587,6 @@ export function AdminPanel({
                     </div>
                   </div>
 
-                  {/* Guía Explicativa */}
-                  <div className="bg-amber-50/60 border border-amber-200/80 rounded-2xl p-6 text-stone-800 space-y-4">
-                    <div className="flex items-center gap-2 text-amber-900 font-serif font-bold text-base">
-                      <HelpCircle className="w-5 h-5 text-amber-800" />
-                      <span>¿Cómo funciona la conexión a MongoDB en este proyecto?</span>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs leading-relaxed">
-                      <div className="space-y-2 bg-white/70 p-4 rounded-xl border border-amber-200/50">
-                        <h5 className="font-bold text-stone-900">1. El módulo server/db.js</h5>
-                        <p>
-                          Creamos un archivo modular exclusivo en JavaScript que usa <code>mongoose.connect()</code>. Escucha eventos automáticos como <code>connected</code>, <code>error</code> y <code>disconnected</code> para mantenernos informados.
-                        </p>
-                      </div>
-
-                      <div className="space-y-2 bg-white/70 p-4 rounded-xl border border-amber-200/50">
-                        <h5 className="font-bold text-stone-900">2. Variables de Entorno (.env)</h5>
-                        <p>
-                          La dirección privada de tu base de datos se guarda en <code>MONGODB_URI</code>. De este modo tus credenciales nunca quedan expuestas en el código fuente de GitHub o en el cliente React.
-                        </p>
-                      </div>
-
-                      <div className="space-y-2 bg-white/70 p-4 rounded-xl border border-amber-200/50">
-                        <h5 className="font-bold text-stone-900">3. Paso a paso para MongoDB Atlas (Nube Gratuita M0)</h5>
-                        <ol className="list-decimal list-inside space-y-1 text-stone-600">
-                          <li>Crea tu cuenta en mongodb.com (plan gratuito M0 de 512 MB).</li>
-                          <li>Crea una base de datos con nombre <code>jireh_regaleria</code>.</li>
-                          <li>En "Network Access", habilita la IP 0.0.0.0/0.</li>
-                          <li>Cargá la cadena en Netlify → Environment variables como <code>MONGODB_URI</code> (nunca en el código ni en este panel).</li>
-                        </ol>
-                      </div>
-
-                      <div className="space-y-2 bg-white/70 p-4 rounded-xl border border-amber-200/50">
-                        <h5 className="font-bold text-stone-900">4. Resiliencia & Catálogo Activo</h5>
-                        <p>
-                          Si la base no responde, la tienda muestra el catálogo inicial para que los clientes puedan seguir armando su pedido por WhatsApp; los cambios del panel requieren la base conectada.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
                 </div>
               )}
 
@@ -584,12 +598,12 @@ export function AdminPanel({
       {/* Modal de Crear / Editar */}
       {isEditingModalOpen && editingProduct && (
         <div 
-          className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-stone-950/70"
+          className="fixed inset-0 z-60 flex items-center justify-center p-3 sm:p-4 bg-stone-950/70"
           onClick={() => setIsEditingModalOpen(false)}
         >
-          <div 
+          <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-stone-200"
+            className="bg-white rounded-2xl max-w-lg w-full max-h-[calc(100dvh-1.5rem)] overflow-y-auto p-4 sm:p-6 shadow-2xl border border-stone-200"
           >
             <div className="flex items-center justify-between pb-3 border-b border-stone-200 mb-4">
               <h3 className="font-serif text-lg font-bold text-stone-900">
@@ -616,7 +630,7 @@ export function AdminPanel({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-stone-700 mb-1">Categoría</label>
                   <select
@@ -638,7 +652,7 @@ export function AdminPanel({
                     type="number"
                     required
                     min="0"
-                    step="100"
+                    step="1"
                     value={editingProduct.price || 0}
                     onChange={(e) => setEditingProduct({ ...editingProduct, price: Number(e.target.value) })}
                     className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-amber-700 font-mono"
@@ -676,7 +690,7 @@ export function AdminPanel({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-stone-700 mb-1">Etiqueta destacada (opcional)</label>
                   <input

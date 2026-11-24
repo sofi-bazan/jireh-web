@@ -36,7 +36,7 @@ export function Footer({ whatsappNumber }) {
               Contacto Directo
             </h4>
             <p className="text-stone-400">
-              ¿Tienes dudas o buscas un mate con grabado personalizado especial?
+              ¿Tenés dudas o buscás un mate con grabado personalizado especial?
             </p>
             <a
               href={`https://wa.me/${whatsappNumber}`}

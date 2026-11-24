@@ -51,7 +51,7 @@ export function AboutSection({ whatsappNumber }) {
               Compra Segura & Sin Cuentas
             </h3>
             <p className="text-xs text-stone-500 leading-relaxed">
-              No necesitas crear usuarios ni ingresar tarjetas de crédito en la web. Armas tu lista y acuerdas el pago (efectivo, transferencia o alias) de manera directa y transparente.
+              No necesitás crear usuarios ni ingresar tarjetas de crédito en la web. Armás tu lista y acordás el pago (efectivo, transferencia o alias) de manera directa y transparente.
             </p>
           </div>
         </div>
@@ -67,9 +67,9 @@ export function AboutSection({ whatsappNumber }) {
               <div className="w-9 h-9 rounded-full bg-stone-900 text-white font-mono text-sm font-bold flex items-center justify-center mb-3">
                 1
               </div>
-              <h4 className="font-semibold text-stone-900 text-sm mb-1">Explora el Catálogo</h4>
+              <h4 className="font-semibold text-stone-900 text-sm mb-1">Explorá el Catálogo</h4>
               <p className="text-xs text-stone-500 max-w-xs">
-                Selecciona los artículos que te gusten (Biblias, devocionales, mates) y agrégalos a tu lista de pedido.
+                Seleccioná los artículos que te gusten (Biblias, devocionales, mates) y agregalos a tu lista de pedido.
               </p>
             </div>
 
@@ -77,9 +77,9 @@ export function AboutSection({ whatsappNumber }) {
               <div className="w-9 h-9 rounded-full bg-stone-900 text-white font-mono text-sm font-bold flex items-center justify-center mb-3">
                 2
               </div>
-              <h4 className="font-semibold text-stone-900 text-sm mb-1">Revisa tu Lista</h4>
+              <h4 className="font-semibold text-stone-900 text-sm mb-1">Revisá tu Lista</h4>
               <p className="text-xs text-stone-500 max-w-xs">
-                En "Mi Pedido" puedes ajustar las cantidades, agregar tu nombre y especificar grabados personalizados para mates.
+                En "Mi Pedido" podés ajustar las cantidades, agregar tu nombre y especificar grabados personalizados para mates.
               </p>
             </div>
 
@@ -87,9 +87,9 @@ export function AboutSection({ whatsappNumber }) {
               <div className="w-9 h-9 rounded-full bg-emerald-700 text-white font-mono text-sm font-bold flex items-center justify-center mb-3">
                 3
               </div>
-              <h4 className="font-semibold text-stone-900 text-sm mb-1">Envía por WhatsApp</h4>
+              <h4 className="font-semibold text-stone-900 text-sm mb-1">Enviá por WhatsApp</h4>
               <p className="text-xs text-stone-500 max-w-xs">
-                Presiona "Enviar Pedido a WhatsApp" para abrir el chat con el mensaje formateado y coordinar la entrega con Marisa.
+                Presioná "Enviar Pedido a WhatsApp" para abrir el chat con el mensaje formateado y coordinar la entrega con Marisa.
               </p>
             </div>
           </div>

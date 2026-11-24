@@ -99,7 +99,7 @@ export function OrderDrawer({
                 Tu lista está vacía
               </p>
               <p className="text-xs text-stone-500 max-w-xs mb-6">
-                Explora el catálogo y agrega Biblias, mates personalizados, devocionales o regalos para armar tu pedido.
+                Explorá el catálogo y agregá Biblias, mates personalizados, devocionales o regalos para armar tu pedido.
               </p>
               <button
                 onClick={onClose}
@@ -204,7 +204,7 @@ export function OrderDrawer({
                     type="text"
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
-                    placeholder="Ej: Sofía o Familia González"
+                    placeholder="Ej: Camila o Familia Pérez"
                     className="w-full text-xs px-3 py-2 border border-stone-300 rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-amber-700"
                   />
                 </div>

@@ -53,7 +53,7 @@ export function Navbar({ cartCount, onOpenCart, onOpenAdmin, mongoStatus }) {
           >
             <Database className="w-3.5 h-3.5 text-stone-500" />
             <span className="font-mono text-[11px]">
-              {mongoStatus?.status === 'connected' ? 'MongoDB Conectado' : 'Configurar DB'}
+              {mongoStatus?.status === 'connected' ? '✅' : '❌'}
             </span>
           </button>
 
@@ -75,7 +75,7 @@ export function Navbar({ cartCount, onOpenCart, onOpenAdmin, mongoStatus }) {
             <ShoppingBag className="w-4 h-4" />
             <span>Mi Pedido</span>
             {cartCount > 0 && (
-              <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-[11px] font-bold font-mono bg-white text-amber-900 rounded-full">
+              <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 text-[11px] font-bold font-mono bg-white text-amber-900 rounded-full">
                 {cartCount}
               </span>
             )}

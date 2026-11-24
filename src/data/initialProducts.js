@@ -157,7 +157,7 @@ export const INITIAL_PRODUCTS = [
     name: "Mate Criollo Personalizado con Tu Nombre",
     category: "mates",
     price: 22000,
-    description: "Mate de madera de caldén con grabado láser personalizado: puedes elegir tu nombre y un versículo favorito. Incluye bombilla de resorte.",
+    description: "Mate de madera de caldén con grabado láser personalizado: podés elegir tu nombre y un versículo favorito. Incluye bombilla de resorte.",
     available: true,
     image: "/images/category_mates_custom.jpg",
     featured: true,
