@@ -30,6 +30,20 @@ npm run dev                   # http://localhost:3000
 4. Desde una compu con el `.env` de producción: `npm run seed` y `npm run create-admin -- marisa`.
 5. Verificar `https://<dominio>/api/health` → `"status":"connected"`.
 
+### Renovar el catálogo en producción (fotos en Cloudinary)
+
+`npm run reset-catalog` reemplaza **todos** los productos por el catálogo inicial, cada uno con su foto.
+Las fotos (Unsplash, licencia libre) están listadas en `scripts/catalog-photos.json`; Cloudinary las descarga
+desde esas URLs a `<CLOUDINARY_FOLDER>/catalogo/`, así que no se guardan imágenes en el repo.
+
+```bash
+npm run reset-catalog              # muestra cuántos productos borraría (no toca nada)
+npm run reset-catalog -- --confirm # sube las fotos, borra TODOS los productos y carga los nuevos
+```
+
+⚠️ Borra también los productos cargados a mano desde el panel. Requiere `MONGODB_URI` y `CLOUDINARY_*` de producción en `.env`.
+Si una foto falla al subir, no se borra nada.
+
 ## API
 
 Contrato completo en [`openapi.yaml`](openapi.yaml) (se puede abrir en <https://editor.swagger.io>).

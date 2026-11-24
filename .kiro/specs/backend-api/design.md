@@ -69,6 +69,7 @@ Fuente de verdad: [`openapi.yaml`](../../../openapi.yaml). Resumen:
 | D5 | Eliminar `/api/db-connect` | Protegerlo con JWT | Cambiar la base en caliente no es un caso de uso del negocio; es superficie de ataque (SSRF/exfiltración). |
 | D6 | Búsqueda con `searchText` normalizado + `$regex` escapado | Índice `$text` de Mongo | `$text` no hace coincidencias parciales ("bibl" → "Biblia") y para ~40–200 productos el regex es suficiente. |
 | D7 | Imágenes del seed en `public/images/` | Dejar `/src/assets/...` | Las rutas `/src/...` solo existen con el dev server de Vite; en el build de producción daban 404. |
+| D8 | `reset-catalog`: Cloudinary descarga cada foto **desde su URL de origen** (`cloudinary.v2.uploader.upload(url)`, SDK ya instalado) y el repo guarda solo `scripts/catalog-photos.json` | Commitear las fotos en `public/images/` | Las fotos quedan solo en producción (pedido de la propietaria) y el repo no crece. La lógica vive en `server/lib/resetCatalog.js` con el *uploader* inyectable → se testea sin red. Todas las fotos se suben **antes** de borrar (REQ-9.3); el borrado + alta no es transaccional (M0 lo permitiría, mongodb-memory-server no): si el alta fallara, se vuelve a correr el script. |
 
 ## 5. Manejo de errores
 - `HttpError(status, message, details)` para errores esperados.

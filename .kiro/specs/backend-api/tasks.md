@@ -42,3 +42,7 @@
   - [ ] 8.2 Crear cuenta Cloudinary y cargar `CLOUDINARY_*` en Netlify.
   - [ ] 8.3 `npm run seed` y `npm run create-admin -- marisa` contra la base de producción.
   - [ ] 8.4 Prueba de usabilidad del panel con la propietaria (O5: alta de producto ≤ 5 min).
+
+- [ ] 9. Renovación del catálogo con fotos en Cloudinary
+  - [x] 9.1 `server/lib/resetCatalog.js` + `scripts/reset-catalog.js` + `scripts/catalog-photos.json` + tests. _Requisitos: REQ-9.1, REQ-9.2, REQ-9.3, REQ-9.4, REQ-9.5_
+  - [ ] 9.2 La propietaria/equipo corre `npm run reset-catalog -- --confirm` contra producción.

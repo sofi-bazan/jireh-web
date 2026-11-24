@@ -15,6 +15,7 @@
     "check": "npm run trace && npm test && npm run build",
     "seed": "node scripts/seed.js",
     "create-admin": "node scripts/create-admin.js",
+    "reset-catalog": "node scripts/reset-catalog.js",
     "clean": "rm -rf dist"
   },
   "dependencies": {

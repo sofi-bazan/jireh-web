@@ -85,6 +85,16 @@
 1. **REQ-8.1** CUANDO se ejecuta el seed EL SISTEMA DEBERÁ cargar las 7 categorías y el catálogo inicial; ejecutarlo dos veces NO DEBERÁ duplicar datos.
 2. **REQ-8.2** CUANDO se ejecuta `create-admin` sobre un usuario existente EL SISTEMA DEBERÁ reemplazar el hash e incrementar `tokenVersion` (cerrando sesiones previas).
 
+## Requisito 9 — Renovación del catálogo (operación)
+
+**Historia:** Como equipo, quiero reemplazar todo el catálogo de producción por el catálogo inicial con fotos alojadas en Cloudinary, para que cada producto tenga una foto propia sin guardar imágenes en el repositorio.
+
+1. **REQ-9.1** CUANDO se ejecuta `npm run reset-catalog` sin `--confirm` EL SISTEMA NO DEBERÁ modificar la base ni Cloudinary y DEBERÁ informar cuántos productos se borrarían y cuántos se crearían.
+2. **REQ-9.2** CUANDO se ejecuta con `--confirm` EL SISTEMA DEBERÁ subir a Cloudinary cada foto de `scripts/catalog-photos.json` desde su URL de origen como `<CLOUDINARY_FOLDER>/catalogo/<clave>` (sobrescribiendo si existe), borrar **todos** los productos y crear los del catálogo inicial, cada uno con la URL `https://` de Cloudinary de su foto.
+3. **REQ-9.3** SI alguna foto falla al subir, o algún producto del catálogo no tiene foto asignada, ENTONCES EL SISTEMA NO DEBERÁ borrar ningún producto y DEBERÁ terminar con error.
+4. **REQ-9.4** SI Cloudinary no está configurado ENTONCES EL SISTEMA DEBERÁ terminar con error sin tocar la base.
+5. **REQ-9.5** EL SISTEMA NO DEBERÁ imprimir `MONGODB_URI` ni las credenciales de Cloudinary; solo el nombre de la base y los conteos.
+
 ---
 
 ## Fuera de esta spec (candidatas a specs futuras)
