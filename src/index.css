@@ -13,4 +13,6 @@
 /* Scroll suave para navegación */
 html {
   scroll-behavior: smooth;
+  /* El Navbar es sticky (h-18 = 4.5rem): sin esto, los enlaces #seccion quedan tapados por el menú */
+  scroll-padding-top: 5.5rem;
 }
