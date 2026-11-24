@@ -45,4 +45,4 @@
 
 - [ ] 9. Renovación del catálogo con fotos en Cloudinary
   - [x] 9.1 `server/lib/resetCatalog.js` + `scripts/reset-catalog.js` + `scripts/catalog-photos.json` + tests. _Requisitos: REQ-9.1, REQ-9.2, REQ-9.3, REQ-9.4, REQ-9.5_
-  - [ ] 9.2 La propietaria/equipo corre `npm run reset-catalog -- --confirm` contra producción.
+  - [x] 9.2 La propietaria/equipo corre `npm run reset-catalog -- --confirm` contra producción.
